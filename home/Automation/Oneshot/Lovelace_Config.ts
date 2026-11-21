@@ -347,10 +347,10 @@ async function checkThermostatAlias(id: string, common: iobJS.StateCommon) {
 async function thermostatModeAlias(
   deviceId: string,
   name: string,
-  setpointId: string,
 ): Promise<string | null> {
-  const controlId = `${deviceId}.1.CONTROL_MODE`;
-  if (!existsState(controlId)) {
+  const readId = `0_userdata.0.Heating.Thermostats.${deviceId}.mode`;
+  const writeId = `0_userdata.0.Heating.Thermostats.${deviceId}.mode_request`;
+  if (!existsState(readId) || !existsState(writeId)) {
     return null;
   }
 
@@ -363,18 +363,13 @@ async function thermostatModeAlias(
   const common: iobJS.StateCommon = {
     ...alias?.common,
     name: `${name} mode`,
-    type: 'mixed',
+    type: 'number',
     role: 'level.mode.thermostat',
     read: true,
     write: true,
-    states: { 0: 'auto' },
-    alias: {
-      id: { read: setpointId, write: controlId },
-      read: 'val == null ? null : (val === 4.5 ? "off" : 0)',
-      write: '0',
-    },
+    states: { 0: 'auto', 1: 'manual', 2: 'off' },
+    alias: { id: { read: readId, write: writeId } },
   };
-  // Off is a readback from the target temperature. Auto is the only mode command.
   if (!config.dryRun && !util.isDeepStrictEqual(alias?.common, common)) {
     await setObjectAsync(aliasId, {
       ...alias,
@@ -390,16 +385,10 @@ function homeMaticThermostats() {
   $('state[id=hm-rpc.*.1.SET_POINT_TEMPERATURE]').each(async id => {
     const channelId = id.replace(/\.SET_POINT_TEMPERATURE$/, '');
     const deviceId = channelId.replace(/\.1$/, '');
-    const profileId = `${channelId}.ACTIVE_PROFILE`;
     const valveStateId = `${deviceId}.10.STATE`;
     const binaryValve = existsState(valveStateId);
     const valveId = binaryValve ? valveStateId : `${channelId}.LEVEL`;
     const attributes = [
-      {
-        attribute: 'active_profile',
-        state: profileId,
-        format: 'val == null ? null : "Profile " + val',
-      },
       {
         attribute: 'valve_open',
         state: valveId,
@@ -408,10 +397,6 @@ function homeMaticThermostats() {
           : 'val == null ? null : "Valve " + Math.round(val * 100) + "%"',
       },
     ].filter(({ state }) => existsState(state));
-
-    if (attributes.length === 0) {
-      return;
-    }
 
     const aliasDeviceId = `alias.0.${deviceId}`;
     const common = { name: getObject(deviceId).common.name };
@@ -445,7 +430,7 @@ function homeMaticThermostats() {
       }),
     );
 
-    const modeId = await thermostatModeAlias(deviceId, name, id);
+    const modeId = await thermostatModeAlias(deviceId, name);
 
     const climateStates = Object.fromEntries(
       Object.entries({
