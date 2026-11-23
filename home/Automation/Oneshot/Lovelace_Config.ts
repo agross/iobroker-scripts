@@ -39,7 +39,7 @@ async function check(stateId: string, expected: Partial<iobJS.StateCommon>) {
 
 gradientCapableZigbeeLights();
 zigbeeIcons();
-zigbeeDoorContacts();
+zigbeeDoorAndWindowContacts();
 zigbeeMotionSensors();
 zigbeeTemperatureHumidityAndPressureSensors();
 zigbeeSmokeDetectors();
@@ -112,7 +112,7 @@ function zigbeeIcons() {
     });
 }
 
-function zigbeeDoorContacts() {
+function zigbeeDoorAndWindowContacts() {
   $('state[id=zigbee.*.opened]').each(async id => {
     const name = Device.deviceName(id);
 
@@ -122,7 +122,9 @@ function zigbeeDoorContacts() {
           enabled: true,
           entity: 'binary_sensor',
           name: Lovelace.id(name),
-          attr_device_class: 'opening',
+          attr_device_class: name.endsWith('Window Contact')
+            ? 'window'
+            : 'opening',
           attr_friendly_name: name.replace(/\s+Contact$/, ''),
         },
       },
