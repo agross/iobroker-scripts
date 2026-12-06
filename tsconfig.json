@@ -78,6 +78,9 @@
       "path": "home/Automation/Update_Notification.tsconfig.json"
     },
     {
+      "path": "home/Automation/Ventilation_Recommendation.tsconfig.json"
+    },
+    {
       "path": "home/Automation/Washing_Machine.tsconfig.json"
     },
     {
