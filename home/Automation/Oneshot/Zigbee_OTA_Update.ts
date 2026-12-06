@@ -31,7 +31,13 @@ const subscription = new Stream<boolean>(otaCheck).stream
       log(
         `Starting Zigbee OTA updates for ${devices.length} device(s): ${JSON.stringify(devices)}`,
       );
-      await setStateAsync(otaAvailable, available.val, false);
+      for (const device of devices) {
+        await setStateAsync(
+          `${AdapterIds.zigbee}.${device}.send_payload`,
+          'start_ota',
+          false,
+        );
+      }
     }),
   )
   .subscribe({
