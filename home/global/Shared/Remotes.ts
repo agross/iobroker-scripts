@@ -117,10 +117,7 @@ export namespace Remotes {
   type State = string | (() => string);
 
   type States =
-    | string
-    | readonly string[]
-    | (() => string)
-    | (() => readonly string[]);
+    string | readonly string[] | (() => string) | (() => readonly string[]);
 
   function observeState(
     options: iobJS.SubscribeOptions,

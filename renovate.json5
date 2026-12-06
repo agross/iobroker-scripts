@@ -8,16 +8,12 @@
     ':rebaseStalePrs',
     ':semanticCommitsDisabled',
   ],
-  labels: [
-    'dependencies',
-  ],
+  labels: ['dependencies'],
   customManagers: [
     {
       description: 'Magic comments',
       customType: 'regex',
-      managerFilePatterns: [
-        '/(^|/).+\\.(ya?ml|j2)$/',
-      ],
+      managerFilePatterns: ['/(^|/).+\\.(ya?ml|j2)$/'],
       matchStrings: [
         '# renovate: (?<datasource>[a-z-.]+?)=(?<packageName>.+?)(?: depName=(?<depName>.+?))?(?: versioning=(?<versioning>[a-z-]+?))?\\s.+?\\w+?[:=]\\s*(?<currentValue>.+?)\\s',
         '# renovate: (?<datasource>pypi)(?: depName=(?<depName>.+?))?(?: versioning=(?<versioning>[a-z-]+?))?\\s.+?(?<packageName>\\w+?)==\\s*(?<currentValue>.+?)\\s',
@@ -28,23 +24,15 @@
   packageRules: [
     {
       description: 'Version defined by ioBroker',
-      matchDatasources: [
-        'nodenv',
-      ],
-      matchPackageNames: [
-        'node',
-      ],
+      matchDatasources: ['nodenv'],
+      matchPackageNames: ['node'],
       dependencyDashboardApproval: true,
       dependencyDashboardCategory: ':robot: Version defined by ioBroker',
     },
     {
       description: 'Version defined by ioBroker.javascript',
-      matchDatasources: [
-        'npm',
-      ],
-      matchPackageNames: [
-        '@alcalzone/pak',
-      ],
+      matchDatasources: ['npm'],
+      matchPackageNames: ['@alcalzone/pak'],
       dependencyDashboardApproval: true,
       dependencyDashboardCategory: ':books: Version defined by ioBroker.javascript',
     },

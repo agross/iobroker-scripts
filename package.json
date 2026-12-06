@@ -3,7 +3,8 @@
   "version": "0.0.1",
   "description": "ioBroker Scripts",
   "scripts": {
-    "build": "tsc --build --verbose"
+    "build": "tsc --build --verbose",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "got": "^16.0.0",

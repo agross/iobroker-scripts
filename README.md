@@ -6,17 +6,17 @@ My collection of scripts for ioBroker.
 
 You need to install the following dependencies in your ioBroker.javascript instances:
 
-* `rxjs@^7.5.5`
-* `got@16`
-* `temporal-polyfill@1`
-* `temporal-spec@1`
+- `rxjs@^7.5.5`
+- `got@16`
+- `temporal-polyfill@1`
+- `temporal-spec@1`
 
 Syntax help may be added for the following npm modules:
 
-* `rxjs`
-* `got`
-* `temporal-polyfill`
-* `temporal-spec`
+- `rxjs`
+- `got`
+- `temporal-polyfill`
+- `temporal-spec`
 
 RxJS 7.2.0 introduced operator imports from the main `rxjs` module.
 Local builds and ioBroker syntax help could not resolve the TypeScript
@@ -44,8 +44,8 @@ checking, formatting etc. but work directly on the ioBroker host.
 Assuming you run ioBroker on docker:
 
 1. In your docker setup, mount a directory from the ioBroker host to the
-   container. E.g. `--volume
-   /data/iobroker/scripts:/opt/iobroker/mirrored-scripts` where
+   container. E.g.
+   `--volume /data/iobroker/scripts:/opt/iobroker/mirrored-scripts` where
    `/data/iobroker/scripts` is the directory on the host.
 1. In the iobroker.javascript instance settings, specify to "Mirror scripts to
    file path" `/opt/iobroker/mirrored-scripts/0` (I include the javascript

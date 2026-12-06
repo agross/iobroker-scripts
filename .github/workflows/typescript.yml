@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Check Prettier formatting
+        run: npm run format:check
       - name: Print TypeScript compiler version
         run: npx tsc --version
       - name: Compile TypeScript
