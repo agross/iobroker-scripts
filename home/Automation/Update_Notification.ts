@@ -21,6 +21,9 @@ const config = {
   uploadJavaScriptAdapterState: ['0_userdata.0', 'upload-javascript-adapter'],
 };
 
+const uploadJavaScriptAdapterStateId =
+  config.uploadJavaScriptAdapterState.join('.');
+
 await ObjectCreator.create(
   {
     [config.uploadJavaScriptAdapterState[1]]: {
@@ -88,23 +91,28 @@ async function runProcess(command: string): Promise<ProcessResult> {
 
 async function update(adapter: string = 'all') {
   const messages: ProcessResult[] = [];
+  const mayRestartJavaScript = adapter === 'javascript' || adapter === 'all';
 
-  if (adapter === 'javascript' || adapter === 'all')
-    await setStateAsync(
-      config.uploadJavaScriptAdapterState.join('.'),
-      true,
-      false,
-    );
+  if (mayRestartJavaScript)
+    await setStateAsync(uploadJavaScriptAdapterStateId, true, false);
 
   const upgrade = await runProcess(`iobroker upgrade ${adapter} --yes`);
   messages.push(upgrade);
+
+  // If the upgrade returned to this script, startup does not need to upload.
+  if (mayRestartJavaScript)
+    await setStateAsync(uploadJavaScriptAdapterStateId, false, true);
 
   if (!upgrade.error) {
     const upload = await runProcess(`iobroker upload ${adapter}`);
     messages.push(upload);
   }
 
-  Notify.mobile(messages.map(x => x.message).join('\n'), {
+  notifyProcessResults(messages);
+}
+
+function notifyProcessResults(results: ProcessResult[]) {
+  Notify.mobile(results.map(x => x.message).join('\n'), {
     telegram: {
       parse_mode: 'Markdown',
     },
@@ -173,22 +181,13 @@ const updates = new Stream<string>(config.indicator).stream
 // If during startup we see that config.uploadJavaScriptAdapterState is set,
 // upload the adapter's files. If this is the case, we were restarted due to an
 // update of the JavaScript adapter.
-const upload = await getStateAsync<boolean>(
-  config.uploadJavaScriptAdapterState.join('.'),
-);
+const upload = await getStateAsync<boolean>(uploadJavaScriptAdapterStateId);
 
 if (!upload.ack && upload.val === true) {
   Notify.mobile(`Uploading JavaScript adapter after update`);
 
-  await setStateAsync(
-    config.uploadJavaScriptAdapterState.join('.'),
-    false,
-    true,
-  );
-
-  await update('javascript');
-
-  // We never get here.
+  await setStateAsync(uploadJavaScriptAdapterStateId, false, true);
+  notifyProcessResults([await runProcess('iobroker upload javascript')]);
 }
 
 onStop(() => [replies, updates].forEach(x => x.unsubscribe()));
