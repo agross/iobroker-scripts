@@ -1,4 +1,5 @@
 import { of, timer, filter, map, switchMap, tap } from 'rxjs';
+import { Temporal } from 'temporal-polyfill';
 
 const config = {
   sunnyDay: ShutterConfig.sunnyDay,
@@ -19,7 +20,16 @@ const config = {
   },
 };
 
-type NextState = { state: 'day' | 'sunnyDayAfternoon' | 'night'; dueAt: Date };
+type NextState = {
+  state: 'day' | 'sunnyDayAfternoon' | 'night';
+  dueAt: Temporal.Instant;
+};
+
+function getAstroInstant(pattern: string, date?: number): Temporal.Instant {
+  return Temporal.Instant.fromEpochMilliseconds(
+    getAstroDate(pattern, date).getTime(),
+  );
+}
 
 function getObjectDefinition(): ObjectDefinitionRoot {
   return {
@@ -85,11 +95,13 @@ function getObjectDefinition(): ObjectDefinitionRoot {
 await ObjectCreator.create(getObjectDefinition(), config.next.root[0]);
 
 async function scheduleNextState(state: NextState) {
-  log(`Scheduling next shutter state: ${JSON.stringify(state)}`);
+  const dueAt = state.dueAt.toString({ fractionalSecondDigits: 3 });
+  const combined = JSON.stringify({ ...state, dueAt });
+  log(`Scheduling next shutter state: ${combined}`);
 
   await setStateAsync(
     config.next.root.concat([config.next.combined]).join('.'),
-    JSON.stringify(state),
+    combined,
     true,
   );
   await setStateAsync(
@@ -99,7 +111,7 @@ async function scheduleNextState(state: NextState) {
   );
   await setStateAsync(
     config.next.root.concat([config.next.dueDate]).join('.'),
-    state.dueAt.toISOString(),
+    dueAt,
     true,
   );
 }
@@ -127,19 +139,12 @@ const sunnyDayExceptions = Notify.subscribeToCallbacks()
 const next = new Stream<NextState>(
   config.next.root.concat([config.next.combined]).join('.'),
   {
-    map: e => {
-      const dateFormat = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$/;
-
-      function reviver(_key: any, value: any) {
-        if (typeof value === 'string' && dateFormat.test(value)) {
-          return new Date(value);
-        }
-
-        return value;
-      }
-
-      return JSON.parse(e.state.val, reviver);
-    },
+    map: e =>
+      JSON.parse(e.state.val, (key, value) =>
+        key === 'dueAt' && typeof value === 'string'
+          ? Temporal.Instant.from(value)
+          : value,
+      ),
   },
 );
 
@@ -152,7 +157,7 @@ const initialState = next.stream
 
       await scheduleNextState({
         state: 'day',
-        dueAt: new Date(),
+        dueAt: Temporal.Now.instant(),
       });
     }),
   )
@@ -175,18 +180,25 @@ const nextState = next.stream
     }),
     switchMap(next => {
       // If the next.dueAt is in the past, run immediately.
-      const dueAt = new Date() > next.dueAt ? of(1) : timer(next.dueAt);
+      const delay =
+        next.dueAt.epochMilliseconds - Temporal.Now.instant().epochMilliseconds;
+      const dueAt = delay < 0 ? of(1) : timer(delay);
 
       switch (next.state) {
         case 'day':
           return dueAt.pipe(
             tap(async _ => {
               if (await config.sunnyDay()) {
-                const afternoon = config.afternoon();
+                const afternoon = Temporal.Instant.fromEpochMilliseconds(
+                  config.afternoon().getTime(),
+                );
 
                 activateScene(config.scenes.sunnyDay, () => {
                   Notify.mobile(
-                    `Sunny day shutters until ${Format.dateTime(afternoon)}`,
+                    `Sunny day shutters until ${afternoon.toLocaleString('de', {
+                      dateStyle: 'medium',
+                      timeStyle: 'medium',
+                    })}`,
                     {
                       telegram: {
                         reply_markup: {
@@ -206,7 +218,7 @@ const nextState = next.stream
 
                 await scheduleNextState({
                   state: 'night',
-                  dueAt: getAstroDate('sunsetStart'),
+                  dueAt: getAstroInstant('sunsetStart'),
                 });
               }
             }),
@@ -221,7 +233,7 @@ const nextState = next.stream
 
               await scheduleNextState({
                 state: 'night',
-                dueAt: getAstroDate('sunsetStart'),
+                dueAt: getAstroInstant('sunsetStart'),
               });
             }),
           );
@@ -231,9 +243,11 @@ const nextState = next.stream
             tap(async _ => {
               await activateScene(config.scenes.night);
 
-              const tomorrow = new Date();
-              tomorrow.setDate(tomorrow.getDate() + 1);
-              const sunriseTomorrow = getAstroDate('sunrise', tomorrow);
+              const tomorrow = Temporal.Now.zonedDateTimeISO().add({ days: 1 });
+              const sunriseTomorrow = getAstroInstant(
+                'sunrise',
+                tomorrow.epochMilliseconds,
+              );
 
               await scheduleNextState({
                 state: 'day',
