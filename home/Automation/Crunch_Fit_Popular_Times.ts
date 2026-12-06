@@ -1,6 +1,5 @@
 import got from 'got';
-import { timer } from 'rxjs';
-import { filter, map, tap } from 'rxjs/operators';
+import { timer, filter, map, tap } from 'rxjs';
 import { Temporal } from 'temporal-polyfill';
 
 const config = {

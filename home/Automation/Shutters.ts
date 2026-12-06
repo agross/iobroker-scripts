@@ -1,5 +1,4 @@
-import { of, timer } from 'rxjs';
-import { filter, map, switchMap, tap } from 'rxjs/operators';
+import { of, timer, filter, map, switchMap, tap } from 'rxjs';
 
 const config = {
   sunnyDay: ShutterConfig.sunnyDay,

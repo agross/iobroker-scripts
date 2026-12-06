@@ -1,5 +1,7 @@
-import { Observable, combineLatest, merge } from 'rxjs';
 import {
+  Observable,
+  combineLatest,
+  merge,
   distinctUntilChanged,
   tap,
   map,
@@ -9,7 +11,7 @@ import {
   scan,
   distinctUntilKeyChanged,
   share,
-} from 'rxjs/operators';
+} from 'rxjs';
 import { Temporal } from 'temporal-polyfill';
 
 const config = {

@@ -6,8 +6,6 @@ import {
   NEVER,
   concat,
   of,
-} from 'rxjs';
-import {
   filter,
   map,
   startWith,
@@ -19,7 +17,7 @@ import {
   delay,
   take,
   exhaustMap,
-} from 'rxjs/operators';
+} from 'rxjs';
 
 declare global {
   namespace Remotes {
@@ -123,6 +121,18 @@ export namespace Remotes {
     | readonly string[]
     | (() => string)
     | (() => readonly string[]);
+
+  function observeState(
+    options: iobJS.SubscribeOptions,
+  ): Observable<iobJS.ChangedStateObject> {
+    return new Observable(observer => {
+      const subscription = on(options, event => observer.next(event));
+
+      return () => {
+        unsubscribe(subscription);
+      };
+    });
+  }
 
   function isStringArray(
     value: string | readonly string[],
@@ -459,11 +469,12 @@ export namespace Remotes {
     private toggleStreams(
       config: DeviceConfig & ToggleDeviceConfig,
     ): ToggleAndSwitchStreams {
-      const clicked = new Observable<string>(observer =>
-        on({ id: `${config.device}.single`, val: true, ack: true }, event =>
-          observer.next(event.id),
-        ),
-      ).pipe(
+      const clicked = observeState({
+        id: `${config.device}.single`,
+        val: true,
+        ack: true,
+      }).pipe(
+        map(event => event.id),
         share(),
         map(_event => ({
           device: config.device,
@@ -482,11 +493,14 @@ export namespace Remotes {
     private cycleStreams(
       config: DeviceConfig & CycleDeviceConfig,
     ): CycleStreams {
-      const switched = new Observable<string>(observer =>
-        on({ id: `${config.device}.single`, val: true, ack: true }, event =>
-          observer.next(event.id),
-        ),
-      ).pipe(share());
+      const switched = observeState({
+        id: `${config.device}.single`,
+        val: true,
+        ack: true,
+      }).pipe(
+        map(event => event.id),
+        share(),
+      );
 
       const resolvedOff = resolveState(config.cycle.off);
 
@@ -570,25 +584,28 @@ export namespace Remotes {
     private cycleStreams(
       config: DeviceConfig & CycleDeviceConfig,
     ): CycleStreams {
-      const left = new Observable<string>(observer =>
-        on(
-          { id: `${config.device}.single_left`, val: true, ack: true },
-          event => observer.next(event.id),
-        ),
-      ).pipe(share());
+      const left = observeState({
+        id: `${config.device}.single_left`,
+        val: true,
+        ack: true,
+      }).pipe(
+        map(event => event.id),
+        share(),
+      );
 
-      const right = new Observable<string>(observer =>
-        on(
-          { id: `${config.device}.single_right`, val: true, ack: true },
-          event => observer.next(event.id),
-        ),
-      ).pipe(share());
+      const right = observeState({
+        id: `${config.device}.single_right`,
+        val: true,
+        ack: true,
+      }).pipe(
+        map(event => event.id),
+        share(),
+      );
 
       const resolvedOff = resolveState(config.cycle.off);
 
-      const lightState = new Observable<iobJS.TypedState>(observer =>
-        on({ id: resolvedOff, ack: true }, event => observer.next(event.state)),
-      ).pipe(
+      const lightState = observeState({ id: resolvedOff, ack: true }).pipe(
+        map(event => event.state),
         share(),
         startWith(getState(resolvedOff)),
         // False -> false.
@@ -663,12 +680,14 @@ export namespace Remotes {
       config: DeviceConfig,
       scenes: string[],
     ): MaximumBrightnessSceneStreams {
-      const both = new Observable<string>(observer =>
-        on(
-          { id: `${config.device}.single_both`, val: true, ack: true },
-          event => observer.next(event.id),
-        ),
-      ).pipe(share());
+      const both = observeState({
+        id: `${config.device}.single_both`,
+        val: true,
+        ack: true,
+      }).pipe(
+        map(event => event.id),
+        share(),
+      );
 
       return {
         turnedOn: both.pipe(
@@ -700,18 +719,18 @@ export namespace Remotes {
       config: DeviceConfig & CycleDeviceConfig,
     ): CycleStreams {
       return {
-        off: new Observable<iobJS.ChangedStateObject>(observer =>
-          on({ id: `${config.device}.off`, ack: true, val: true }, event =>
-            observer.next(event),
-          ),
-        ).pipe(
+        off: observeState({
+          id: `${config.device}.off`,
+          ack: true,
+          val: true,
+        }).pipe(
           map(_event => ({ device: config.device, state: config.cycle.off })),
         ),
-        next: new Observable<iobJS.ChangedStateObject>(observer =>
-          on({ id: `${config.device}.on`, ack: true, val: true }, event =>
-            observer.next(event),
-          ),
-        ).pipe(
+        next: observeState({
+          id: `${config.device}.on`,
+          ack: true,
+          val: true,
+        }).pipe(
           map(_event => ({ device: config.device, states: config.cycle.on })),
         ),
       };
@@ -721,30 +740,23 @@ export namespace Remotes {
       config: DeviceConfig,
       dim: DimmerConfig,
     ): DimmerStreams {
-      const release = new Observable<iobJS.ChangedStateObject>(observer =>
-        on(
-          {
-            id: `${config.device}.brightness_stop`,
-            ack: true,
-            val: true,
-          },
-          event => observer.next(event),
-        ),
-      );
+      const release = observeState({
+        id: `${config.device}.brightness_stop`,
+        ack: true,
+        val: true,
+      });
 
-      const up_hold = new Observable<iobJS.ChangedStateObject>(observer =>
-        on(
-          { id: `${config.device}.brightness_move_up`, ack: true, val: true },
-          event => observer.next(event),
-        ),
-      );
+      const up_hold = observeState({
+        id: `${config.device}.brightness_move_up`,
+        ack: true,
+        val: true,
+      });
 
-      const down_hold = new Observable<iobJS.ChangedStateObject>(observer =>
-        on(
-          { id: `${config.device}.brightness_move_down`, ack: true, val: true },
-          event => observer.next(event),
-        ),
-      );
+      const down_hold = observeState({
+        id: `${config.device}.brightness_move_down`,
+        ack: true,
+        val: true,
+      });
 
       return {
         brightnessChange: dim.brightnessChange,
@@ -778,18 +790,16 @@ export namespace Remotes {
       cycle: CycleConfig,
     ): CycleStreams {
       return {
-        off: new Observable<iobJS.ChangedStateObject>(observer =>
-          on(
-            { id: `${config.device}.off_press_release`, ack: true, val: true },
-            event => observer.next(event),
-          ),
-        ).pipe(map(_event => ({ device: config.device, state: cycle.off }))),
-        next: new Observable<iobJS.ChangedStateObject>(observer =>
-          on(
-            { id: `${config.device}.on_press_release`, ack: true, val: true },
-            event => observer.next(event),
-          ),
-        ).pipe(map(_event => ({ device: config.device, states: cycle.on }))),
+        off: observeState({
+          id: `${config.device}.off_press_release`,
+          ack: true,
+          val: true,
+        }).pipe(map(_event => ({ device: config.device, state: cycle.off }))),
+        next: observeState({
+          id: `${config.device}.on_press_release`,
+          ack: true,
+          val: true,
+        }).pipe(map(_event => ({ device: config.device, states: cycle.on }))),
       };
     }
 
@@ -797,43 +807,39 @@ export namespace Remotes {
       config: DeviceConfig,
       dim: DimmerConfig,
     ): DimmerStreams {
-      const down_hold = new Observable<boolean>(observer =>
-        on({ id: `${config.device}.down_hold`, ack: true, val: true }, _event =>
-          observer.next(true),
-        ),
-      );
+      const down_hold = observeState({
+        id: `${config.device}.down_hold`,
+        ack: true,
+        val: true,
+      }).pipe(map(_event => true));
 
-      const down_release = new Observable<boolean>(observer =>
-        on(
-          {
-            id: `${config.device}.down_hold_release`,
-            ack: true,
-            val: true,
-          },
-          _event => observer.next(false),
-        ),
-      ).pipe(take(1));
+      const down_release = observeState({
+        id: `${config.device}.down_hold_release`,
+        ack: true,
+        val: true,
+      }).pipe(
+        map(_event => false),
+        take(1),
+      );
 
       const darker = down_hold.pipe(
         exhaustMap(x => concat(of(x), down_release)),
       );
 
-      const up_hold = new Observable<boolean>(observer =>
-        on({ id: `${config.device}.up_hold`, ack: true, val: true }, _event =>
-          observer.next(true),
-        ),
-      );
+      const up_hold = observeState({
+        id: `${config.device}.up_hold`,
+        ack: true,
+        val: true,
+      }).pipe(map(_event => true));
 
-      const up_release = new Observable<boolean>(observer =>
-        on(
-          {
-            id: `${config.device}.up_hold_release`,
-            ack: true,
-            val: true,
-          },
-          _event => observer.next(false),
-        ),
-      ).pipe(take(1));
+      const up_release = observeState({
+        id: `${config.device}.up_hold_release`,
+        ack: true,
+        val: true,
+      }).pipe(
+        map(_event => false),
+        take(1),
+      );
 
       const brighter = up_hold.pipe(exhaustMap(x => concat(of(x), up_release)));
 
@@ -874,11 +880,11 @@ export namespace Remotes {
     private toggleStreams(
       config: DeviceConfig & ToggleDeviceConfig,
     ): ToggleAndSwitchStreams {
-      const stateChanges = new Observable<iobJS.ChangedStateObject>(observer =>
-        on({ id: `${config.device}.POWER`, change: 'ne', ack: true }, event =>
-          observer.next(event),
-        ),
-      ).pipe(share());
+      const stateChanges = observeState({
+        id: `${config.device}.POWER`,
+        change: 'ne',
+        ack: true,
+      }).pipe(share());
 
       return {
         turnedOn: stateChanges.pipe(
@@ -903,17 +909,18 @@ export namespace Remotes {
     private cycleStreams(
       config: DeviceConfig & CycleDeviceConfig,
     ): CycleStreams {
-      const shellySwitched = new Observable<string>(observer =>
-        on({ id: `${config.device}.POWER`, ack: true }, event =>
-          observer.next(event.id),
-        ),
-      ).pipe(share());
+      const shellySwitched = observeState({
+        id: `${config.device}.POWER`,
+        ack: true,
+      }).pipe(
+        map(event => event.id),
+        share(),
+      );
 
       const resolvedOff = resolveState(config.cycle.off);
 
-      const lightState = new Observable<iobJS.TypedState>(observer =>
-        on({ id: resolvedOff, ack: true }, event => observer.next(event.state)),
-      ).pipe(
+      const lightState = observeState({ id: resolvedOff, ack: true }).pipe(
+        map(event => event.state),
         share(),
         startWith(getState(resolvedOff)),
         // False -> false.
@@ -968,11 +975,10 @@ export namespace Remotes {
 
       const ids = [...$(selector)];
       const stateChanges = ids.map(id => {
-        const stream = new Observable<{ id: string; val: boolean }>(observer =>
-          on({ id: id, ack: true }, event =>
-            observer.next({ id: id, val: event.state.val }),
-          ),
-        ).pipe(share());
+        const stream = observeState({ id: id, ack: true }).pipe(
+          map(event => ({ id: id, val: event.state.val })),
+          share(),
+        );
 
         const state = getState(id);
         const initial = { id: id, val: state.val };

@@ -1,5 +1,4 @@
-import { Observable } from 'rxjs';
-import { filter, tap } from 'rxjs/operators';
+import { Observable, filter, tap } from 'rxjs';
 
 const config = {
   visits: ['0_userdata.0', 'nighttime-bathroom-visits'],

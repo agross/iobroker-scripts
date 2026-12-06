@@ -1,5 +1,4 @@
-import { iif, of } from 'rxjs';
-import { delay, switchMap, tap } from 'rxjs/operators';
+import { iif, of, delay, switchMap, tap } from 'rxjs';
 
 const config = {
   tvDevice: 'lgtv.0',

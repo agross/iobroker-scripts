@@ -1,5 +1,4 @@
-import { combineLatest } from 'rxjs';
-import { tap, map, distinctUntilChanged } from 'rxjs/operators';
+import { combineLatest, tap, map, distinctUntilChanged } from 'rxjs';
 
 const config = {
   presenceIndicators: PresenceConfig.presenceIndicators,

@@ -1,5 +1,4 @@
-import { combineLatest, EMPTY, timer } from 'rxjs';
-import { first, map, switchMap, tap } from 'rxjs/operators';
+import { combineLatest, EMPTY, timer, first, map, switchMap, tap } from 'rxjs';
 
 const config = {
   heatingPeriod: '0_userdata.0.Heating.period',

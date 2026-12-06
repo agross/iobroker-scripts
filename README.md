@@ -6,7 +6,7 @@ My collection of scripts for ioBroker.
 
 You need to install the following dependencies in your ioBroker.javascript instances:
 
-* `rxjs@6`
+* `rxjs@^7.5.5`
 * `got@16`
 * `temporal-polyfill@1`
 * `temporal-spec@1`
@@ -14,16 +14,17 @@ You need to install the following dependencies in your ioBroker.javascript insta
 Syntax help may be added for the following npm modules:
 
 * `rxjs`
-* `rxjs/operators`
 * `got`
 * `temporal-polyfill`
 * `temporal-spec`
 
+RxJS 7.2.0 introduced operator imports from the main `rxjs` module.
+Local builds and ioBroker syntax help could not resolve the TypeScript
+declarations until 7.5.5 added their path to the package's `exports` map.
+
 Both `temporal-spec` entries are technically not necessary, but the ioBroker
-people decided to invent their own module loader. This not only causes
-[ongoing](https://github.com/ioBroker/ioBroker.javascript/issues/928)
-[issues](https://github.com/ioBroker/ioBroker.javascript/issues/2341) but makes
-the runtime environment very hard to mimic with TypeScript tools.
+module loader [has issues](https://github.com/ioBroker/ioBroker.javascript/issues/2341)
+and makes the runtime environment very hard to mimic with TypeScript tools.
 
 ## Settings for the `iobroker.javascript` instance
 

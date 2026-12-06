@@ -8,8 +8,7 @@
 // https://github.com/ioBroker/ioBroker.type-detector/pull/8
 
 import got from 'got';
-import { combineLatest } from 'rxjs';
-import { distinctUntilChanged, map, tap } from 'rxjs/operators';
+import { combineLatest, distinctUntilChanged, map, tap } from 'rxjs';
 
 const config = {
   root: '0_userdata.0.GW.Next Event',

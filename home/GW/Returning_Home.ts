@@ -1,5 +1,4 @@
-import { EMPTY, timer } from 'rxjs';
-import { first, map, switchMap, tap } from 'rxjs/operators';
+import { EMPTY, timer, first, map, switchMap, tap } from 'rxjs';
 
 const config = {
   returningHomeAt: '0_userdata.0.GW.Journey To Home.end',

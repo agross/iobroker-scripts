@@ -1,4 +1,4 @@
-import { filter, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, tap, withLatestFrom } from 'rxjs';
 
 const config = {
   longTermAbsence: ['0_userdata.0', 'long-term-absence'],

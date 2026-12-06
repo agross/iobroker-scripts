@@ -1,5 +1,4 @@
-import { Subscription } from 'rxjs';
-import { filter, pairwise, tap } from 'rxjs/operators';
+import { Subscription, filter, pairwise, tap } from 'rxjs';
 
 declare global {
   class AlarmConfig {

@@ -1,11 +1,11 @@
-import { combineLatest } from 'rxjs';
 import {
+  combineLatest,
   concatMap,
   distinctUntilChanged,
   filter,
   map,
   startWith,
-} from 'rxjs/operators';
+} from 'rxjs';
 
 const config = {
   presence: PresenceConfig.presenceState,

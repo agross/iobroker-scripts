@@ -1,5 +1,7 @@
-import { Observable, combineLatest, merge } from 'rxjs';
 import {
+  Observable,
+  combineLatest,
+  merge,
   distinctUntilKeyChanged,
   filter,
   groupBy,
@@ -8,7 +10,7 @@ import {
   scan,
   tap,
   withLatestFrom,
-} from 'rxjs/operators';
+} from 'rxjs';
 
 const config = {
   override: ['0_userdata.0', 'Brightness'],

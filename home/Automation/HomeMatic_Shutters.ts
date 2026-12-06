@@ -1,5 +1,5 @@
-import { merge } from 'rxjs';
 import {
+  merge,
   bufferToggle,
   distinctUntilChanged,
   filter,
@@ -10,7 +10,7 @@ import {
   tap,
   windowToggle,
   withLatestFrom,
-} from 'rxjs/operators';
+} from 'rxjs';
 
 function getUserDataObjectDefinition(baseId: string): ObjectDefinitionRoot {
   return [

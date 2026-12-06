@@ -1,5 +1,6 @@
-import { Observable, of } from 'rxjs';
 import {
+  Observable,
+  of,
   distinctUntilChanged,
   distinctUntilKeyChanged,
   map,
@@ -7,7 +8,7 @@ import {
   scan,
   switchMap,
   tap,
-} from 'rxjs/operators';
+} from 'rxjs';
 
 interface Event {
   _IDID: string;

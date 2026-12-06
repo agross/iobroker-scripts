@@ -1,4 +1,4 @@
-import { filter, tap } from 'rxjs/operators';
+import { filter, tap } from 'rxjs';
 
 const config = {
   east: {

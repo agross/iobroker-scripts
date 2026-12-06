@@ -1,12 +1,13 @@
-import { combineLatest, Observable } from 'rxjs';
 import {
+  combineLatest,
+  Observable,
   distinctUntilChanged,
   share,
   tap,
   filter,
   map,
   withLatestFrom,
-} from 'rxjs/operators';
+} from 'rxjs';
 import { Temporal } from 'temporal-polyfill';
 
 const config = {

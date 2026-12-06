@@ -5,12 +5,9 @@
   "scripts": {
     "build": "tsc --build --verbose"
   },
-  "// dependencies": [
-    "rxjs: version 7 is not compatible: https://github.com/ioBroker/ioBroker.javascript/issues/928"
-  ],
   "dependencies": {
     "got": "^16.0.0",
-    "rxjs": "^6.6.7",
+    "rxjs": "^7.5.5",
     "temporal-polyfill": "^1.0.5"
   },
   "// devDependencies": [

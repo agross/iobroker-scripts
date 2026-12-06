@@ -1,5 +1,14 @@
-import { EMPTY, of, timer } from 'rxjs';
-import { filter, first, map, scan, switchMap, tap } from 'rxjs/operators';
+import {
+  EMPTY,
+  of,
+  timer,
+  filter,
+  first,
+  map,
+  scan,
+  switchMap,
+  tap,
+} from 'rxjs';
 import { Temporal } from 'temporal-polyfill';
 
 type Config = {

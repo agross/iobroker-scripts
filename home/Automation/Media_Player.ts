@@ -1,12 +1,12 @@
 import got from 'got';
-import { combineLatest } from 'rxjs';
 import {
+  combineLatest,
   debounceTime,
   distinctUntilChanged,
   filter,
   map,
   tap,
-} from 'rxjs/operators';
+} from 'rxjs';
 import * as util from 'node:util';
 
 const config = {

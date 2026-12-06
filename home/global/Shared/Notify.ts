@@ -1,5 +1,4 @@
-import { Observable } from 'rxjs';
-import { share } from 'rxjs/operators';
+import { Observable, share } from 'rxjs';
 
 declare global {
   export type MobileNotificationArgs = {

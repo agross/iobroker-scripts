@@ -1,4 +1,4 @@
-import { concatMap, filter, pairwise, take } from 'rxjs/operators';
+import { concatMap, filter, pairwise, take } from 'rxjs';
 
 const otaCheck = `${AdapterIds.zigbee}.info.ota`;
 const otaAvailable = `${AdapterIds.zigbee}.info.ota_available`;

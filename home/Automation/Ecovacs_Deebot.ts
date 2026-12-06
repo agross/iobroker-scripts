@@ -1,11 +1,11 @@
-import { combineLatest } from 'rxjs';
 import {
+  combineLatest,
   distinctUntilChanged,
   filter,
   map,
   tap,
   withLatestFrom,
-} from 'rxjs/operators';
+} from 'rxjs';
 
 const config = { adapter: 'ecovacs-deebot.*' };
 

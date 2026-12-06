@@ -6,8 +6,6 @@ import {
   merge,
   queueScheduler,
   timer,
-} from 'rxjs';
-import {
   distinctUntilChanged,
   filter,
   map,
@@ -17,7 +15,7 @@ import {
   switchMap,
   tap,
   throttleTime,
-} from 'rxjs/operators';
+} from 'rxjs';
 
 type Config = {
   room: string;

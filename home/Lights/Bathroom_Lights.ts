@@ -1,5 +1,7 @@
-import { combineLatest, EMPTY, iif } from 'rxjs';
 import {
+  combineLatest,
+  EMPTY,
+  iif,
   distinctUntilChanged,
   distinctUntilKeyChanged,
   filter,
@@ -7,7 +9,7 @@ import {
   shareReplay,
   switchMap,
   tap,
-} from 'rxjs/operators';
+} from 'rxjs';
 import { Temporal } from 'temporal-polyfill';
 
 const config = {

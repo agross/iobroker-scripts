@@ -1,5 +1,5 @@
 import * as util from 'node:util';
-import { tap } from 'rxjs/operators';
+import { tap } from 'rxjs';
 
 const config = {
   override: ['0_userdata.0', 'Scheduled Scenes'],

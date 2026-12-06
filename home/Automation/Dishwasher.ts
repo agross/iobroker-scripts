@@ -1,5 +1,4 @@
-import { Subscription, timer } from 'rxjs';
-import { scan } from 'rxjs/operators';
+import { Subscription, timer, scan } from 'rxjs';
 import { Temporal } from 'temporal-polyfill';
 
 const config = {

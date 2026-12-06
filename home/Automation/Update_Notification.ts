@@ -1,4 +1,4 @@
-import { filter, map, pairwise, startWith, tap } from 'rxjs/operators';
+import { filter, map, pairwise, startWith, tap } from 'rxjs';
 
 const config = {
   indicator: 'admin.0.info.updatesJson',

@@ -1,5 +1,11 @@
-import { concat, EMPTY, Observable, of } from 'rxjs';
-import { distinctUntilChanged, share } from 'rxjs/operators';
+import {
+  concat,
+  EMPTY,
+  Observable,
+  of,
+  distinctUntilChanged,
+  share,
+} from 'rxjs';
 
 declare global {
   export class Stream<T> {

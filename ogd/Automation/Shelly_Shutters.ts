@@ -1,5 +1,11 @@
-import { merge, Subscription } from 'rxjs';
-import { distinctUntilChanged, filter, map, tap } from 'rxjs/operators';
+import {
+  merge,
+  Subscription,
+  distinctUntilChanged,
+  filter,
+  map,
+  tap,
+} from 'rxjs';
 
 type AliasDeviceConfig = {
   aliasDeviceId: string;

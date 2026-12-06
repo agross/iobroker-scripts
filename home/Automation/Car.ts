@@ -1,12 +1,12 @@
-import { combineLatest } from 'rxjs';
 import {
+  combineLatest,
   distinctUntilChanged,
   distinctUntilKeyChanged,
   filter,
   map,
   tap,
   withLatestFrom,
-} from 'rxjs/operators';
+} from 'rxjs';
 import * as util from 'node:util';
 
 const adapter = 'vw-connect.0.';

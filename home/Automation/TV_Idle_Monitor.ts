@@ -1,5 +1,4 @@
-import { timer } from 'rxjs';
-import { filter, map, switchMap, tap } from 'rxjs/operators';
+import { timer, filter, map, switchMap, tap } from 'rxjs';
 import { Temporal } from 'temporal-polyfill';
 
 const config = {

@@ -1,4 +1,4 @@
-import { filter, tap, withLatestFrom, bufferCount, map } from 'rxjs/operators';
+import { filter, tap, withLatestFrom, bufferCount, map } from 'rxjs';
 
 const config = {
   trigger: 'zigbee.0.00158d00070877fe.opened',
