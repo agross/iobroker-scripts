@@ -11,13 +11,7 @@ const reenableTvIdle = new Stream<boolean>(config.scriptStatus).stream
   .pipe(
     filter(state => state === false),
     map(_ => Temporal.Now.instant().add(config.reenableAfter)),
-    tap(on => {
-      const date = on.toLocaleString('de', {
-        dateStyle: 'medium',
-        timeStyle: 'medium',
-      });
-      Notify.tv(`TV Idle turns back on at: ${date}`);
-    }),
+    tap(on => Notify.tv(`TV Idle turns back on at: ${Format.dateTime(on)}`)),
     switchMap(on =>
       timer(on.epochMilliseconds - Temporal.Now.instant().epochMilliseconds),
     ),

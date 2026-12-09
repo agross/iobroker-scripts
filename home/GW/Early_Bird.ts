@@ -12,9 +12,6 @@ const config = {
   bathroomHeating: 'hm-rpc.0.000C9A499EE42F.1',
 };
 
-const formatDate = (date: Temporal.ZonedDateTime) =>
-  date.toLocaleString('de', { dateStyle: 'medium', timeStyle: 'medium' });
-
 const heatingPeriod = new Stream<boolean>(config.heatingPeriod).stream;
 const departures = new Stream<string>(config.departureAt).stream;
 
@@ -44,7 +41,7 @@ const subscription = combineLatest([departures, heatingPeriod])
 
       if (delay < 0) {
         Notify.mobile(
-          `Scheduled heating for ${formatDate(
+          `Scheduled heating for ${Format.dateTime(
             dueDate,
           )} is in the past, skipping`,
         );
@@ -53,9 +50,9 @@ const subscription = combineLatest([departures, heatingPeriod])
       }
 
       Notify.mobile(
-        `Scheduling bathroom heating for ${formatDate(
+        `Scheduling bathroom heating for ${Format.dateTime(
           dueDate,
-        )} (departure at ${formatDate(departure)})`,
+        )} (departure at ${Format.dateTime(departure)})`,
       );
 
       return timer(delay).pipe(
@@ -65,7 +62,7 @@ const subscription = combineLatest([departures, heatingPeriod])
     }),
     tap(([departure, _dueDate]) => {
       Notify.mobile(
-        `Heating bathroom for departure at ${formatDate(departure)}`,
+        `Heating bathroom for departure at ${Format.dateTime(departure)}`,
       );
 
       setState(`${config.bathroomHeating}.SET_POINT_TEMPERATURE`, 22);

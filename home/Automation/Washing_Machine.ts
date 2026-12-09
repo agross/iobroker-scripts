@@ -142,10 +142,7 @@ class Working implements State {
       dueDate.toString({ smallestUnit: 'millisecond' }),
       true,
       err => {
-        const formattedDate = dueDate.toLocaleString('de', {
-          dateStyle: 'medium',
-          timeStyle: 'medium',
-        });
+        const formattedDate = Format.dateTime(dueDate);
 
         if (err) {
           log(

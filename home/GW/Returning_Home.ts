@@ -6,9 +6,6 @@ const config = {
   presence: PresenceConfig.presenceState,
 };
 
-const formatDate = (date: Temporal.ZonedDateTime) =>
-  date.toLocaleString('de', { dateStyle: 'medium', timeStyle: 'medium' });
-
 const arrivingAtHome = new Stream<string>(config.returningHomeAt).stream;
 
 const subscription = arrivingAtHome
@@ -32,16 +29,16 @@ const subscription = arrivingAtHome
 
       if (delay < 0) {
         Notify.mobile(
-          `Scheduled presence ${formatDate(dueDate)} is in the past, skipping`,
+          `Scheduled presence ${Format.dateTime(dueDate)} is in the past, skipping`,
         );
 
         return EMPTY;
       }
 
       Notify.mobile(
-        `Scheduling presence for ${formatDate(
+        `Scheduling presence for ${Format.dateTime(
           dueDate,
-        )} (arrival at ${formatDate(arrival)})`,
+        )} (arrival at ${Format.dateTime(arrival)})`,
       );
 
       return timer(delay).pipe(
@@ -51,7 +48,7 @@ const subscription = arrivingAtHome
     }),
     tap(([arrival, _dueDate]) => {
       Notify.mobile(
-        `Pretending to be at home for arrival at ${formatDate(arrival)}`,
+        `Pretending to be at home for arrival at ${Format.dateTime(arrival)}`,
       );
 
       setState(config.presence, true);

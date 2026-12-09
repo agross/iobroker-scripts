@@ -195,10 +195,7 @@ const nextState = next.stream
 
                 activateScene(config.scenes.sunnyDay, () => {
                   Notify.mobile(
-                    `Sunny day shutters until ${afternoon.toLocaleString('de', {
-                      dateStyle: 'medium',
-                      timeStyle: 'medium',
-                    })}`,
+                    `Sunny day shutters until ${Format.dateTime(afternoon)}`,
                     {
                       telegram: {
                         reply_markup: {
