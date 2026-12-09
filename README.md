@@ -28,6 +28,11 @@ and makes the runtime environment very hard to mimic with TypeScript tools.
 
 ## Settings for the `iobroker.javascript` instance
 
+These scripts require TypeScript strict mode. In the instance settings, open the
+**TypeScript** tab and enable `strict` under **Strict type checking**. Set
+`strictNullChecks` to **Follow strict** so type narrowing matches the local and CI
+builds.
+
 Most of the scripts require the option `Enable command "setObject"` to be
 enabled since they create channels, devices and states.
 
