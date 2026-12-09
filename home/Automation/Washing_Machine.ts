@@ -16,7 +16,7 @@ type Config = {
   finishedThreshold: number;
   powerMonitor: string;
   powerState: string;
-  repowerTimeout: number;
+  repowerTimeout: Temporal.Duration;
   repowerState: string[];
   callbacks: any[];
 };
@@ -26,7 +26,7 @@ const config: Config = {
   finishedThreshold: 18,
   powerMonitor: 'alias.0.mqtt.0.home.bathroom.power.gosund-sp111-3.power',
   powerState: 'alias.0.mqtt.0.home.bathroom.power.gosund-sp111-3.state',
-  repowerTimeout: Temporal.Duration.from({ hours: 8 }).total('milliseconds'),
+  repowerTimeout: Temporal.Duration.from({ hours: 8 }),
   repowerState: ['0_userdata.0', 'repower-washing-machine'],
   callbacks: [
     {
@@ -135,26 +135,25 @@ class Working implements State {
   }
 
   private scheduleRepowering() {
-    const dueDate = new Date(Date.now() + this.config.repowerTimeout);
+    const dueDate = Temporal.Now.instant().add(this.config.repowerTimeout);
 
     setState(
       this.config.repowerState.join('.'),
-      dueDate.toISOString(),
+      dueDate.toString({ smallestUnit: 'millisecond' }),
       true,
       err => {
+        const formattedDate = dueDate.toLocaleString('de', {
+          dateStyle: 'medium',
+          timeStyle: 'medium',
+        });
+
         if (err) {
           log(
-            `Could not set timestamp to repower washing machine to ${Format.dateTime(
-              dueDate,
-            )}: ${err}`,
+            `Could not set timestamp to repower washing machine to ${formattedDate}: ${err}`,
             'error',
           );
         } else {
-          log(
-            `Set timestamp to repower washing machine to ${Format.dateTime(
-              dueDate,
-            )}`,
-          );
+          log(`Set timestamp to repower washing machine to ${formattedDate}`);
         }
       },
     );
@@ -187,12 +186,22 @@ const repower = new Stream<string>(config.repowerState.join('.')).stream
         return EMPTY;
       }
 
-      const dueDate = new Date(date);
-      if (dueDate < new Date()) {
+      let dueDate: Temporal.Instant;
+      try {
+        dueDate = Temporal.Instant.from(date);
+      } catch (err) {
+        log(`Invalid washing machine repower timestamp: ${err}`, 'warn');
+        return EMPTY;
+      }
+
+      // RxJS cannot recognize Date objects from the ioBroker sandbox.
+      const delay =
+        dueDate.epochMilliseconds - Temporal.Now.instant().epochMilliseconds;
+      if (delay < 0) {
         return of(1);
       }
 
-      return timer(dueDate).pipe(first());
+      return timer(delay).pipe(first());
     }),
     tap(_ => {
       setState(config.powerState, true, false, err => {
