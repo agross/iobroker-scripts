@@ -1,10 +1,8 @@
-import { Subscription, timer, scan } from 'rxjs';
+import { scan } from 'rxjs';
 import { Temporal } from 'temporal-polyfill';
 
 const config = {
   powerMonitor: 'alias.0.mqtt.0.home.kitchen.power.nous-a1t-3.power',
-  powerState: 'alias.0.mqtt.0.home.kitchen.power.nous-a1t-3.state',
-  repowerDelay: Temporal.Duration.from({ seconds: 30 }),
   workingThreshold: 50,
   heatingThreshold: 1000,
   minimumHeatingPeriods: 2,
@@ -21,30 +19,6 @@ type Cycle = {
   belowThresholdSince?: Temporal.Instant;
   lastMeasurement?: Temporal.Instant;
 };
-
-let repower: Subscription | undefined;
-
-function restorePower() {
-  setState(config.powerState, true, false, err => {
-    if (err) {
-      log(`Could not restore dishwasher power: ${err}`, 'error');
-    }
-  });
-}
-
-function cyclePower() {
-  repower?.unsubscribe();
-  repower = timer(config.repowerDelay.total('milliseconds')).subscribe(() => {
-    restorePower();
-    repower = undefined;
-  });
-
-  setState(config.powerState, false, false, err => {
-    if (err) {
-      log(`Could not cut dishwasher power: ${err}`, 'error');
-    }
-  });
-}
 
 function nextCycle(
   cycle: Cycle,
@@ -108,7 +82,6 @@ function nextCycle(
     ) >= 0
   ) {
     log(`Dishwasher finished at ${powerUsage} W`);
-    cyclePower();
     Notify.mobile('Dishwasher has finished');
     return { working: false };
   }
@@ -131,10 +104,4 @@ const monitor = new Stream<number>(config.powerMonitor, {
 
 onStop(() => {
   monitor.unsubscribe();
-
-  if (repower) {
-    repower.unsubscribe();
-    restorePower();
-    repower = undefined;
-  }
 });
