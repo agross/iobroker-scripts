@@ -107,8 +107,9 @@ const remotes = [
         const standard = [
           'scene.0.Living Room.Lights_Cozy',
           'scene.0.Living Room.Lights_TV',
-          'scene.0.Living Room.Lights_Reading',
           'scene.0.Living Room.Lights_Warm_White',
+          'scene.0.Living Room.Lights_Reading_Ottoman',
+          'scene.0.Living Room.Lights_Reading_Armchair',
           'scene.0.Living Room.Lights_Bright',
         ];
 

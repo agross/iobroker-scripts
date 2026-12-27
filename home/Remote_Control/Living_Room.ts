@@ -23,7 +23,7 @@ on({ id: `${remote}.3.PRESS_SHORT`, change: 'any', ack: true }, () =>
 );
 
 on({ id: `${remote}.4.PRESS_SHORT`, change: 'any', ack: true }, () =>
-  setState('scene.0.Living Room.Lights_Cozy', true),
+  setState('scene.0.Living Room.Lights_Reading_Armchair', true),
 );
 
 on({ id: `${remote}.5.PRESS_SHORT`, change: 'any', ack: true }, () =>
