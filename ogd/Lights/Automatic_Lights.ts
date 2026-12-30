@@ -1,4 +1,5 @@
 import {
+  BehaviorSubject,
   Observable,
   Subject,
   Subscription,
@@ -22,7 +23,7 @@ type Config = {
   presence: string;
   minimumTimeOn: () => Observable<number>;
   stateInput: Subject<Notification>;
-  overriddenBy: string[];
+  brightScene: string;
   illumination: string;
   illuminationThreshold: number;
   turnOff: string;
@@ -35,10 +36,7 @@ const configs: Config[] = [
     presence: 'zigbee.0.54ef4410006bca59.occupancy',
     minimumTimeOn: () => timer(2 * 60 * 1000),
     stateInput: new Subject<Notification>(),
-    overriddenBy: [
-      'scene.0.Bathroom.Lights_Bright',
-      '0_userdata.0.long-term-absence',
-    ],
+    brightScene: 'scene.0.Bathroom.Lights_Bright',
     illumination: 'zigbee.0.54ef4410006bca59.illuminance_raw',
     illuminationThreshold: 80,
     turnOff: 'scene.0.Bathroom.Lights',
@@ -62,10 +60,7 @@ const configs: Config[] = [
     presence: 'zigbee.0.54ef441000cca37e.occupancy',
     minimumTimeOn: () => timer(0.5 * 60 * 1000),
     stateInput: new Subject<Notification>(),
-    overriddenBy: [
-      'scene.0.Hall.Lights_Bright',
-      '0_userdata.0.long-term-absence',
-    ],
+    brightScene: 'scene.0.Hall.Lights_Bright',
     illumination: 'zigbee.0.54ef441000cca37e.illuminance_raw',
     illuminationThreshold: 40,
     turnOff: 'scene.0.Hall.Lights',
@@ -286,9 +281,26 @@ const subscriptions = configs.map(config => {
     map(_ => new Movement(config.presence)),
   );
 
-  var overrides = config.overriddenBy.map(x => new Stream<boolean>(x).stream);
-  const override = combineLatest(overrides).pipe(
-    map(x => x.some(val => val === true)),
+  // Only a command from Remote_Control should latch the override. Dimming
+  // can make the scene match without anyone pressing the switch.
+  const manual = new BehaviorSubject(false);
+  on(
+    {
+      id: config.brightScene,
+      from: 'system.adapter.javascript.0',
+      ack: false,
+      change: 'any',
+      val: true,
+    },
+    () => manual.next(true),
+  );
+  on({ id: config.turnOff, ack: true, val: false, change: 'any' }, () =>
+    manual.next(false),
+  );
+
+  const absent = new Stream<boolean>('0_userdata.0.long-term-absence').stream;
+  const override = combineLatest([manual, absent]).pipe(
+    map(([manual, absent]) => manual || absent === true),
   );
 
   const overrideEnabled = override.pipe(
