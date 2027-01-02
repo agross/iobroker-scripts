@@ -17,7 +17,7 @@ const config = {
   presence: 'hm-rpc.0.000C1A49A87471.1.PRESENCE_DETECTION_STATE',
   overriddenBy: 'scene.0.Bathroom.Lights_Bright',
   illumination: 'hm-rpc.0.000C1A49A87471.1.ILLUMINATION',
-  illuminationThreshold: 20,
+  illuminationThreshold: 30,
   turnOff: 'scene.0.Bathroom.Lights',
   determineScene: () => {
     const day = 'scene.0.Bathroom.Lights_Default';
